@@ -102,7 +102,12 @@ module.exports = class MonitorServersStatus {
         await this.servers();
 
         /* Check servers every 5 minutes */
-        const job = new CronJob('*/5 * * * *', async () => await this.servers(), null, true, 'Europe/Paris');
+        const job = CronJob.from({
+            cronTime: '*/5 * * * *',
+            onTick: async () => { await this.servers().catch(() => null) },
+            start: false,
+            timeZone: 'Europe/Paris'
+        });
 
         /* Start the cron job */
         job.start();
